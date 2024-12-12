@@ -223,8 +223,8 @@ The JWT secret key is a crucial security element used to sign and verify JSON We
 1. Development Environment:
 
 The current configuration shows:
-jwt:
-  secret: ${JWT_SECRET:your_jwt_secret_key_which_should_be_at_least_256_bits_long}
+`jwt:`
+  `secret: ${JWT_SECRET:your_jwt_secret_key_which_should_be_at_least_256_bits_long}`
 
 This means it will look for an environment variable called JWT_SECRET, and if not found, it will use the default value after the colon.
 
@@ -243,14 +243,14 @@ Option 1: Using OpenSSL (in terminal):
 
 Option 2: Using Java to generate a secure key:
 
-`import java.security.SecureRandom;`
-`import java.util.Base64;`
+```import java.security.SecureRandom;```
+```import java.util.Base64;```
 
-`SecureRandom random = new SecureRandom();`
-`byte[] bytes = new byte[32];`
-`random.nextBytes(bytes);`
-`String key = Base64.getEncoder().encodeToString(bytes);`
-`System.out.println(key);`
+```SecureRandom random = new SecureRandom();```
+```byte[] bytes = new byte[32];```
+```random.nextBytes(bytes);```
+```String key = Base64.getEncoder().encodeToString(bytes);```
+```System.out.println(key);```
 
 Setting the environment variable:
 
