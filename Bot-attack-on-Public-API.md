@@ -164,3 +164,12 @@ public class SecurityAuditService {
 ```
 
 Would you like me to explain more about implementing any of these security layers, or shall we discuss how to handle special cases like legitimate high-volume API consumers?
+
+## **Rate Limit on Authenticated APis**
+
+Yes, we absolutely should implement rate limiting even for authenticated APIs. Let me explain why through an example scenario and then break down the specific benefits.
+Imagine you have an e-commerce application with an authenticated API endpoint that lets users check product prices. Even though users must be logged in to use this API, without rate limiting, a single compromised user account could potentially make thousands of requests per second. This could happen if:
+
+The user's credentials are stolen and used maliciously
+The user themselves writes a script to constantly poll your API
+A bug in your frontend code accidentally triggers rapid repeated requests
