@@ -153,7 +153,7 @@ Prevention Methods:
 3. Use Content Security Policy (CSP)
 4. Implement framework-level protections
 
-## ** what is difference between XSS and CSRF? **
+## **what is difference between XSS and CSRF?**
 
 Great question! Let me break down the key differences between XSS (Cross-Site Scripting) and CSRF (Cross-Site Request Forgery) by comparing their core characteristics:
 
