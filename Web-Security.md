@@ -267,3 +267,90 @@ Never share or expose this key
 Rotate the key periodically following security best practices
 
 Remember: The default value in your application.yml is just a placeholder and should never be used in production!
+
+## **How to protect my website from XSS and CSRF**
+
+I'll explain how to protect your website against Cross-Site Scripting (XSS) and Cross-Site Request Forgery (CSRF) attacks.
+
+For XSS Protection:
+
+1. Input Validation and Sanitization
+- Validate all user input both client and server-side
+- Use built-in escape/sanitization functions for your framework
+- Encode special characters when outputting data using HTML entities
+
+```javascript
+// Bad
+element.innerHTML = userInput;
+
+// Good
+element.textContent = userInput;
+// Or encode HTML entities
+const encoded = escapeHtml(userInput);
+```
+
+2. Content Security Policy (CSP)
+Add these HTTP headers to restrict resource loading:
+
+```http
+Content-Security-Policy: default-src 'self'; script-src 'self' https://trusted-scripts.com
+```
+
+3. HTTP-only Cookies
+Set sensitive cookies as HTTP-only to prevent JavaScript access:
+
+```http
+Set-Cookie: sessionId=abc123; HttpOnly; Secure; SameSite=Strict
+```
+
+For CSRF Protection:
+
+1. Anti-CSRF Tokens
+- Generate unique tokens for forms
+- Validate tokens on form submission
+
+```python
+# Generate token
+csrf_token = generate_random_token()
+session['csrf_token'] = csrf_token
+
+# In your form
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+# Validate on submission
+if request.form['csrf_token'] != session['csrf_token']:
+    abort(403)
+```
+
+2. SameSite Cookie Attribute
+Set cookies with appropriate SameSite policy:
+
+```http
+Set-Cookie: sessionId=abc123; SameSite=Strict
+```
+
+3. Check Origin/Referer Headers
+Verify requests come from your domain:
+
+```python
+def verify_same_origin(request):
+    origin = request.headers.get('Origin')
+    if origin and origin != 'https://your-domain.com':
+        abort(403)
+```
+
+Additional Best Practices:
+
+1. Keep frameworks and libraries updated
+2. Use HTTPS everywhere
+3. Implement proper session management
+4. Regular security audits and penetration testing
+5. Consider using security headers:
+
+```http
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 1; mode=block
+```
+
+Would you like me to elaborate on any of these protection methods or provide more specific examples for your tech stack?
