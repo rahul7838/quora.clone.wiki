@@ -214,4 +214,56 @@ Imagine you're designing a secure website. How would you prevent:
 - A fake website from performing actions on your behalf?
 
 
+## **How to get JWT secret key**
 
+
+Let me help you understand how to handle the JWT secret key in your Spring Cloud Gateway application.
+The JWT secret key is a crucial security element used to sign and verify JSON Web Tokens. Here's how you should handle it:
+
+1. Development Environment:
+
+The current configuration shows:
+jwt:
+  secret: ${JWT_SECRET:your_jwt_secret_key_which_should_be_at_least_256_bits_long}
+
+This means it will look for an environment variable called JWT_SECRET, and if not found, it will use the default value after the colon.
+
+For Production:
+
+You should:
+Generate a strong secret key (at least 256 bits / 32 characters long)
+Set it as an environment variable named JWT_SECRET
+Never commit the actual secret to version control
+
+Here's how to generate a secure JWT secret:
+
+Option 1: Using OpenSSL (in terminal):
+
+`openssl rand -base64 32`
+
+Option 2: Using Java to generate a secure key:
+
+`import java.security.SecureRandom;`
+`import java.util.Base64;`
+
+`SecureRandom random = new SecureRandom();`
+`byte[] bytes = new byte[32];`
+`random.nextBytes(bytes);`
+`String key = Base64.getEncoder().encodeToString(bytes);`
+`System.out.println(key);`
+
+Setting the environment variable:
+
+On Linux/Mac:
+your_generated_key
+
+`export JWT_SECRET=your_generated_key`
+
+For production deployment, you should:
+
+Set this as an environment variable in your deployment platform (Docker, Kubernetes, etc.)
+Use a secure secrets management service like HashiCorp Vault or AWS Secrets Manager
+Never share or expose this key
+Rotate the key periodically following security best practices
+
+Remember: The default value in your application.yml is just a placeholder and should never be used in production!
