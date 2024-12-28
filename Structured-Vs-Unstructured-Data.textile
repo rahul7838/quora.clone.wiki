@@ -34,7 +34,7 @@ Is the format consistent across all entries?
 If you answer "yes" to most of these questions, you likely have structured data. If "no," it's probably unstructured or semi-structured.
 Would you like me to analyze a specific dataset you have in mind?
 
-## Example 
+* ## Example 
 
 Ah, let me help you analyze this StackOverflow-like data example step by step to determine if it's structured or unstructured.
 
