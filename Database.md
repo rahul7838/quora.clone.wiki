@@ -3,11 +3,14 @@
 A database schema is the formal structure and organization of a database, defining:
 
 Tables, columns, and their data types
+
 Relationships between tables
+
 Constraints (primary keys, foreign keys, unique constraints)
+
 Views and indexes
 
-A database data model is a higher-level conceptual representation that:
+- A database data model is a higher-level conceptual representation that:
 
 Describes how data is organized, accessed, and related
 Can be implemented through different schemas
