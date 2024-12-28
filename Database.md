@@ -13,6 +13,7 @@ Views and indexes
 - A database data model is a higher-level conceptual representation that:
 
 Describes how data is organized, accessed, and related
+
 Can be implemented through different schemas
 Examples include relational, hierarchical, network, and object-oriented models
 
