@@ -146,3 +146,75 @@ Common AOP annotations:
 - `@AfterThrowing`: Runs if method throws exception
 - `@Around`: Most powerful, can run before and after
 
+## What is AOP
+
+Let me explain AOP (Aspect-Oriented Programming) in a simple and clear way.
+
+AOP is a programming paradigm that helps handle cross-cutting concerns in software applications. Think of cross-cutting concerns as tasks that affect multiple parts of your application, like:
+- Logging
+- Security
+- Transaction management
+- Error handling
+- Performance monitoring
+
+Let's look at a simple example without and with AOP:
+
+Without AOP:
+```java
+public class UserService {
+    public void createUser(User user) {
+        // Logging
+        logger.info("Starting user creation");
+        
+        // Security check
+        if (!isUserAuthorized()) {
+            throw new SecurityException();
+        }
+        
+        // Start transaction
+        txManager.begin();
+        
+        try {
+            // Actual business logic
+            validateUser(user);
+            saveUser(user);
+            sendWelcomeEmail(user);
+            
+            // Commit transaction
+            txManager.commit();
+        } catch (Exception e) {
+            // Rollback transaction
+            txManager.rollback();
+            // Log error
+            logger.error("User creation failed", e);
+            throw e;
+        }
+        
+        // Log completion
+        logger.info("User creation completed");
+    }
+}
+```
+
+With AOP:
+```java
+@Secured
+@Transactional
+@Logged
+public class UserService {
+    public void createUser(User user) {
+        // Pure business logic
+        validateUser(user);
+        saveUser(user);
+        sendWelcomeEmail(user);
+    }
+}
+```
+
+Key benefits of AOP:
+1. Cleaner code - business logic remains focused and uncluttered
+2. Better maintenance - cross-cutting concerns are managed in one place
+3. Easier changes - modify behavior across the application from a single point
+4. Reduced duplication - common functionality is defined once and reused
+5. Better testing - easier to test business logic in isolation
+
