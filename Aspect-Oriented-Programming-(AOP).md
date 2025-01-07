@@ -146,4 +146,3 @@ Common AOP annotations:
 - `@AfterThrowing`: Runs if method throws exception
 - `@Around`: Most powerful, can run before and after
 
-Would you like to see how to use any of these other types of advice, or would you like me to explain any part of this in more detail?
