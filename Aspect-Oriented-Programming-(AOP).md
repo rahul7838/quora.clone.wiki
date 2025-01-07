@@ -218,3 +218,95 @@ Key benefits of AOP:
 4. Reduced duplication - common functionality is defined once and reused
 5. Better testing - easier to test business logic in isolation
 
+## How to create AOP annotation
+
+No, while `@Transactional` is provided by Spring Framework, annotations like `@Secured` and `@Logged` typically need to be created custom unless you're using a specific library that provides them.
+
+Let me show you how to create custom annotations and their corresponding aspects:
+
+1. Creating Custom `@Logged` annotation:
+```java
+// Define the annotation
+@Target(ElementType.METHOD)  // Can be applied to methods
+@Retention(RetentionPolicy.RUNTIME)  // Available at runtime
+public @interface Logged {
+    String value() default "";  // Optional parameter
+}
+
+// Create aspect to handle @Logged
+@Aspect
+@Component
+public class LoggingAspect {
+    private final Logger logger = LoggerFactory.getLogger(LoggingAspect.class);
+    
+    @Around("@annotation(logged)")
+    public Object logMethod(ProceedingJoinPoint joinPoint, Logged logged) throws Throwable {
+        String methodName = joinPoint.getSignature().getName();
+        logger.info("Starting method: {}", methodName);
+        
+        try {
+            Object result = joinPoint.proceed();
+            logger.info("Method {} completed successfully", methodName);
+            return result;
+        } catch (Exception e) {
+            logger.error("Method {} failed", methodName, e);
+            throw e;
+        }
+    }
+}
+```
+
+2. Creating Custom `@Secured` annotation:
+```java
+// Define the annotation
+@Target({ElementType.METHOD, ElementType.TYPE})
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Secured {
+    String[] roles() default {};  // Required roles
+}
+
+// Create aspect to handle @Secured
+@Aspect
+@Component
+public class SecurityAspect {
+    @Autowired
+    private SecurityService securityService;
+    
+    @Before("@annotation(secured)")
+    public void checkSecurity(JoinPoint joinPoint, Secured secured) {
+        String[] requiredRoles = secured.roles();
+        if (!securityService.hasAnyRole(requiredRoles)) {
+            throw new AccessDeniedException("Access denied");
+        }
+    }
+}
+```
+
+Common built-in annotations from popular frameworks:
+
+1. Spring Framework:
+- `@Transactional` - Transaction management
+- `@Cacheable` - Caching
+- `@Async` - Asynchronous execution
+- `@PreAuthorize` - Security checks
+
+2. Jakarta EE (formerly Java EE):
+- `@RolesAllowed` - Security
+- `@TransactionAttribute` - Transactions
+- `@Lock` - Concurrency control
+
+Usage example:
+```java
+@Service
+public class UserService {
+    @Logged("user-creation")  // Custom annotation
+    @Secured(roles = {"ADMIN"})  // Custom annotation
+    @Transactional  // Spring's built-in annotation
+    public User createUser(UserDTO dto) {
+        // Business logic
+        return userRepository.save(new User(dto));
+    }
+}
+```
+
+The key point is that while some annotations come from frameworks, you can create your own annotations and aspects to handle cross-cutting concerns specific to your application. Would you like me to explain more about how to create custom annotations or how to use specific framework-provided ones?
