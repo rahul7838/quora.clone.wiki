@@ -1,5 +1,9 @@
 ## What are the ways to make the code thread safe
 
+A mutex allows only a single thread to access a resource or critical section.
+Critical section(shared data structure or resource) of code to be guarded from multiple access to avoid data corruption and race condition.
+Here are different ways
+
 I'll explain the different ways to achieve thread safety in Java:
 
 1. **Synchronized Keyword**
@@ -152,6 +156,102 @@ Key considerations when choosing a thread-safety mechanism:
    - ConcurrentHashMap scales better than synchronized HashMap
    - ReadWriteLock better for multiple readers
    - Immutable objects scale perfectly
+
+## Sometime mutual exclusion is not enough and we need some signalling mechanism between the thread for example in consumer/producer problem.
+
+here are ways for signalling 
+
+I'll help explain signaling across threads in Kotlin. Yes, Kotlin does provide several mechanisms for thread signaling, including semaphores through Java's concurrent utilities.
+
+Here are the main ways to handle thread signaling in Kotlin:
+
+1. Semaphores
+```kotlin
+import java.util.concurrent.Semaphore
+
+class SharedResource {
+    private val semaphore = Semaphore(1) // Create with initial permits
+    
+    fun doWork() {
+        try {
+            semaphore.acquire() // Wait for permit
+            // Do critical work here
+        } finally {
+            semaphore.release() // Release permit
+        }
+    }
+}
+```
+
+2. CountDownLatch - Useful for waiting for a set number of operations to complete:
+```kotlin
+import java.util.concurrent.CountDownLatch
+
+class Worker(private val startSignal: CountDownLatch, private val doneSignal: CountDownLatch) {
+    fun doWork() {
+        startSignal.await() // Wait for start signal
+        // Do work here
+        doneSignal.countDown() // Signal completion
+    }
+}
+
+// Usage
+val startSignal = CountDownLatch(1)
+val doneSignal = CountDownLatch(N) // N is number of worker threads
+```
+
+3. Condition Variables using ReentrantLock:
+```kotlin
+import java.util.concurrent.locks.ReentrantLock
+import java.util.concurrent.locks.Condition
+
+class BoundedQueue<T> {
+    private val lock = ReentrantLock()
+    private val notFull: Condition = lock.newCondition()
+    private val notEmpty: Condition = lock.newCondition()
+    
+    fun put(item: T) {
+        lock.lock()
+        try {
+            while (isFull()) {
+                notFull.await() // Wait until queue is not full
+            }
+            // Add item
+            notEmpty.signal() // Signal that queue is not empty
+        } finally {
+            lock.unlock()
+        }
+    }
+}
+```
+
+4. Coroutine Channels - Modern approach using Kotlin coroutines:
+```kotlin
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.*
+
+suspend fun producer(channel: Channel<Int>) {
+    for (i in 1..5) {
+        channel.send(i) // Send signal
+    }
+    channel.close()
+}
+
+suspend fun consumer(channel: Channel<Int>) {
+    for (item in channel) {
+        // Receive signal
+        println("Received: $item")
+    }
+}
+```
+
+The choice between these mechanisms depends on your specific needs:
+
+- Use Semaphores when you need to control access to a fixed number of resources
+- Use CountDownLatch for one-time synchronization events
+- Use Condition Variables when you need complex signaling logic with mutual exclusion
+- Use Coroutine Channels for structured concurrency with more readable code
+
 
 
 
