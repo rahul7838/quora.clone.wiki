@@ -1,4 +1,4 @@
-## What are the ways to make the code thread safe
+## What are the ways to make the critical section thread safe
 
 A mutex allows only a single thread to access a resource or critical section.
 Critical section(shared data structure or resource) of code to be guarded from multiple access to avoid data corruption and race condition.
