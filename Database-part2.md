@@ -116,7 +116,7 @@ Propagation answers these questions:
 
 This ensures data consistency and proper transaction management across method calls.
 
-3. #  Are we using http or something else for db communication from spring boot.?
+3. ###   Are we using http or something else for db communication from spring boot.?
 
 Database communication between Spring Boot and MySQL uses the MySQL Protocol, not HTTP. This is a TCP-based protocol specifically designed for client-server database communication.
 
