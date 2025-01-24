@@ -115,3 +115,24 @@ Propagation answers these questions:
 - MANDATORY: methodB must have a transaction from methodA
 
 This ensures data consistency and proper transaction management across method calls.
+
+3. #  Are we using http or something else for db communication from spring boot.?
+
+Database communication between Spring Boot and MySQL uses the MySQL Protocol, not HTTP. This is a TCP-based protocol specifically designed for client-server database communication.
+
+The connection flow works like this:
+1. Application opens TCP connection to MySQL's port (default 3306)
+2. MySQL Protocol handles authentication
+3. Commands/queries are sent via MySQL Protocol
+4. JDBC driver (mysql-connector-j) translates between Java and MySQL Protocol
+5. Results return through same protocol
+
+Connection Example:
+```java
+spring.datasource.url=jdbc:mysql://localhost:3306/dbname
+```
+The "jdbc:mysql://" prefix indicates MySQL Protocol usage rather than HTTP.
+
+
+4. 
+
