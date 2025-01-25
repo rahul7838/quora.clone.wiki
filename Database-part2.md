@@ -64,7 +64,7 @@ public void operation() {
 
 ## General database questions
 
-1. Can single db connection can make multiple request concurrently.
+1. ### Can single db connection can make multiple request concurrently.
 
 No, a single database connection cannot process multiple queries simultaneously. Each connection can only handle one query at a time. For concurrent queries, you need multiple connections from the connection pool:
 
@@ -85,7 +85,7 @@ public void request2() {
 
 This is why connection pools maintain multiple connections - to handle concurrent requests from different users.
 
-2. Transaction Propagation
+2. ### Transaction Propagation
 
 Transaction propagation controls how database transactions behave when one transactional method calls another. Here's why it matters:
 
@@ -134,5 +134,24 @@ spring.datasource.url=jdbc:mysql://localhost:3306/dbname
 The "jdbc:mysql://" prefix indicates MySQL Protocol usage rather than HTTP.
 
 
-4. 
+4.### Comparing DB connection reuse and creation 
+
+ Let's break down what happens when a connection is created:
+
+TCP connection establishment (3-way handshake)
+Database authentication
+Session state initialization
+Security context setup
+Memory allocation both on application and database side
+
+This process typically takes between 10-50 milliseconds, which might not seem like much, but it adds up significantly under load
+
+Connection Acquisition Time:
+
+Under 1ms: Excellent (reusing pooled connection)
+1-5ms: Good (minimal contention)
+5-10ms: Warning (pool saturation)
+
+
+10ms: Critical (connection starvation)
 
