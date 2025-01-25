@@ -155,3 +155,72 @@ Under 1ms: Excellent (reusing pooled connection)
 
 10ms: Critical (connection starvation)
 
+### Number of Thread required for 1000 request per second.
+
+Your calculations are on the right track, but let’s clarify and refine the logic. 
+
+ Request Handling Breakdown
+1. **Requests per second**: 1000 requests/second.
+2. **Processing time per request**: 300ms = 0.3 seconds.
+
+This implies that **1 thread** can process \( \frac{1}{0.3} \approx 3.33 \) requests per second.
+
+ Threads Needed
+To handle 1000 requests per second:
+\[
+\text{Threads required} = \frac{1000 \text{ requests/second}}{3.33 \text{ requests/thread/second}} \approx 300 \text{ threads}.
+\]
+
+So, you need approximately 300 threads to handle the load.
+
+---
+
+ Core Utilization
+Modern CPUs can run multiple threads per core, but typically:
+- **1 core can handle** ~1 thread at 100% CPU utilization (for CPU-bound tasks).
+- For I/O-bound tasks (like database queries), threads spend some time waiting, so more threads per core can be managed efficiently.
+
+Assume a **Thread per Core ratio**:
+1. For CPU-bound tasks: 1 thread/core.
+2. For I/O-bound tasks: \( 4-6 \text{ threads/core} \).
+
+Since database interactions are usually I/O-bound, a single core can handle more than 1 thread. Let’s assume 5 threads per core for I/O-bound tasks.
+
+\[
+\text{Cores needed} = \frac{\text{Threads required}}{\text{Threads per core}} = \frac{300}{5} = 60 \text{ cores}.
+\]
+
+---
+
+ Database Connection Pool
+If each thread requires a database connection and all 300 threads are actively handling requests, you’d need ~300 database connections in your connection pool. However:
+- Connection pooling often reuses connections, so you may not need exactly 300 active connections simultaneously unless all threads are fully utilized.
+
+Consider starting with 200-300 connections in the pool and monitor performance under load.
+
+---
+
+ Horizontal Scaling
+If a single machine with 60 cores is not feasible, you can horizontally scale your application by running multiple instances.
+
+1. Suppose each instance has **4 cores**:
+   - Threads per instance = \( 4 \times 5 = 20 \text{ threads}\).
+   - Requests per instance = \( 20 \times 3.33 \approx 66 \text{ requests/second}\).
+
+2. Total instances needed:
+\[
+\text{Instances needed} = \frac{\text{Total requests/second}}{\text{Requests per instance}} = \frac{1000}{66} \approx 15.
+\]
+
+You’d need approximately **15 instances** to handle 1000 requests/second.
+
+---
+
+ Optimizations to Consider
+
+1. **Asynchronous Processing**: Use asynchronous frameworks like Spring WebFlux to reduce the number of threads required, especially for I/O-bound operations.
+2. **Caching**: Reduce the load on the database by caching frequently accessed data.
+3. **Load Testing**: Simulate your target traffic and observe actual performance metrics to fine-tune thread counts, connection pools, and scaling needs.
+
+
+
