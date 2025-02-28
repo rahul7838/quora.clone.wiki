@@ -1,4 +1,4 @@
-Welcome to the quora.clone wiki!
+
 ## Garbage Collection Algorithm
 
 <think>The user is asking about garbage collection algorithms used in Java/JVM environments. I'll explain the main garbage collection algorithms used by the JVM's Garbage Collector (GC). I'll focus on providing a comprehensive overview of different garbage collection algorithms, including both the traditional and modern GC algorithms used in different JVM implementations.</think># Garbage Collection Algorithms in JVM
